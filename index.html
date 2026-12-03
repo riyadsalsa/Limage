@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Limage5</title>
+<title>Limage7</title>
 <style>
   :root{
     --bg:#f4f6f8; --card:#fff; --line:#d9dee3; --text:#1c2530;
@@ -233,9 +233,11 @@
 
   /* ---- on-screen print preview ---- */
   #printPreview{position:fixed;inset:0;z-index:850;background:#e9ecef;display:flex;flex-direction:column}
-  #printPreview .ppBar{display:flex;gap:8px;padding:10px;background:#fff;border-bottom:1px solid var(--line);
+  #printPreview .ppBar{display:flex;flex-direction:column;gap:8px;padding:10px;background:#fff;border-bottom:1px solid var(--line);
     padding-top:max(10px, env(safe-area-inset-top))}
-  #printPreview .ppBar .grow{flex:1}
+  #printPreview .ppBtns{display:flex;gap:8px}
+  #printPreview .ppTitle{font-weight:700;font-size:16px}
+  #printPreview .ppBar .grow{flex:1;padding-left:6px;padding-right:6px}
   #printPreview .ppPaper{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px}
   #printPreview .ppSheet{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;
     font-size:14px;max-width:820px;margin:0 auto}
@@ -270,6 +272,18 @@
   .rpt *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 
   /* ---- printed calendar grid ---- */
+  .pgRow{display:flex;width:100%;border:1px solid #888;border-bottom:0}
+  .pgRow:last-child{border-bottom:1px solid #888}
+  .pgHead{background:#f3f3f3 !important;font-size:12px;text-align:center}
+  .pgTime{flex:none;box-sizing:border-box;font-size:9px;text-align:right;border-right:1px solid #888}
+  .pgCol{flex:none;box-sizing:border-box;border-right:1px solid #888;padding:2px 0;text-align:center}
+  .pgBody{position:relative;padding:0}
+  .pgOff{background-color:#eee !important}
+  .pgAppt{position:absolute;left:1px;right:1px;box-sizing:border-box;overflow:hidden;font-size:8px;line-height:1.1;padding:0 3px;
+    background:#e3f2fd !important;border:1px solid #1976d2;border-left:3px solid #1976d2;border-radius:2px}
+  .pgAppt.pgPaid{background:#e8f5e9 !important;border-color:#2e7d32}
+  .pgNm{font-weight:700;font-size:10px}
+  .pgrid *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .gridPrint{--slot:20px}
   .gridPrint .dayGrid{width:100%;table-layout:fixed;border-collapse:collapse}
   .gridPrint .dayGrid th,.gridPrint .dayGrid td{border:1px solid #999 !important}
@@ -450,7 +464,7 @@
 </div>
 
 <header>
-  <h1 id="appTitle">Limage5</h1>
+  <h1 id="appTitle">Limage7</h1>
   <span id="roleBadge" class="roleBadge own">Owner</span>
   <button id="btnToday" class="ghost">Today</button>
   <button id="btnRoleSwitch" class="ghost" title="Lock / switch user">🔒</button>
@@ -459,7 +473,7 @@
 <!-- Limage5 lock / login screen -->
 <div id="lockScreen">
   <div class="lockBox">
-    <h1 style="color:var(--accent);margin:0 0 4px">Limage5</h1>
+    <h1 style="color:var(--accent);margin:0 0 4px">Limage7</h1>
     <div class="small muted" id="lockSalonName">Salon</div>
     <div class="hr"></div>
     <div id="lockBody"></div>
@@ -493,11 +507,10 @@
     <div id="dayTotals" class="totalsBar noPrint"></div>
     <div class="row noPrint" style="margin-top:10px">
       <button id="btnQuickAdd" class="primary grow">+ New Appointment</button>
-      <button id="btnPrintNext" class="grow">🖨 Print Day</button>
     </div>
     <div class="row ownerOnly" style="margin-top:8px">
       <button id="btnDayReport" class="grow">📊 Day report</button>
-      <button id="btnPrintGrid" class="grow">🖨 Calendar grid</button>
+      <button id="btnPrintGrid" class="grow">🗓 Calendar grid</button>
     </div>
   </section>
 
@@ -576,8 +589,8 @@
         <button id="monNext" class="small">▶</button>
       </div>
       <div class="row" style="margin-top:8px">
-        <button id="btnMonPrint" class="primary grow">📊 View / print month</button>
-        <button id="btnMonCsv" class="small">📄 CSV</button>
+        <button id="btnMonPrint" class="primary grow">📊 Month report</button>
+        <button id="btnMonCsv" class="small">📄 Month CSV</button>
       </div>
     </div>
     <div id="monReport"></div>
@@ -588,37 +601,38 @@
     <div class="card">
       <h2>📊 Day report</h2>
       <div class="small muted">
-        Appointments, money collected (cash and card), what is still owed and who owes it.
-        Opens on screen, easy to read on the iPhone. You can share it by WhatsApp or print / save it as PDF.
+        One report for a day: money billed, collected (cash / card) and owed, who owes, and every appointment.
+        Inside the report: 📤 Share, 📄 CSV (Excel) and 🖨 PDF / Print.
       </div>
       <label>Day</label>
       <input type="date" id="exportDayDate">
       <div class="row" style="margin-top:8px">
-        <button id="btnPreviewDayCsv" class="primary grow">📊 View day report</button>
-      </div>
-      <div class="row" style="margin-top:8px">
-        <button id="btnExportDayCsv" class="small grow">📄 Export CSV (for Excel only)</button>
-      </div>
-      <div id="dayCsvPreview" style="margin-top:8px"></div>
-    </div>
-
-    <div class="card">
-      <h2>🖨 Print day sheet</h2>
-      <div class="small muted">Same content, formatted for printing.</div>
-      <label>Date to print</label>
-      <input type="date" id="printDate">
-      <div class="row" style="margin-top:8px">
-        <button id="btnPrintDate" class="primary">🖨 Print</button>
+        <button id="btnPreviewDayCsv" class="primary grow">📊 Day report</button>
+        <button id="btnExportDayCsv" class="small">📄 Day CSV</button>
       </div>
     </div>
 
     <div class="card">
-      <h2>🔍 Booked-on lookup</h2>
-      <div class="small muted">Show appointments <b>created/booked</b> on a given day.</div>
-      <label>Booked on date</label>
+      <h2>📊 Month report</h2>
+      <div class="small muted">
+        One report for a month: income, payroll, expenses and unpaid by client.
+        Inside the report: 📄 CSV (Excel) and 🖨 PDF / Print.
+      </div>
+      <label>Month</label>
+      <input type="month" id="repMonth">
+      <div class="row" style="margin-top:8px">
+        <button id="btnRepMonth" class="primary grow">📊 Month report</button>
+        <button id="btnRepMonthCsv" class="small">📄 Month CSV</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🔍 Bookings created on…</h2>
+      <div class="small muted">Appointments that were <b>created</b> on the chosen day (not the day of the appointment). Updates as soon as you pick a date.</div>
+      <label>Created on</label>
       <input type="date" id="bookedOnDate">
       <div class="row" style="margin-top:8px">
-        <button id="btnBookedOn" class="primary">Show</button>
+        <button id="btnBookedOn" class="primary">Refresh</button>
       </div>
       <div id="bookedOnResult" style="margin-top:8px"></div>
     </div>
@@ -657,6 +671,55 @@
       </div>
       <div class="row" style="margin-top:12px">
         <button id="btnReset" class="danger small">⚠ Erase all data</button>
+      </div>
+    </div>
+
+    <div class="card" id="setupCard">
+      <h2>📋 Setup lists (clients, services, employees)</h2>
+      <div class="small muted">
+        Keep your basic lists as small files (CSV). Edit them in Numbers, Excel or Google Sheets,
+        then import them back. Importing <b>replaces</b> that list. Appointments, payments and expenses are not touched.
+        Use this to start a fresh month or after a mistake.
+      </div>
+      <div class="small" style="margin-top:8px">
+        <b>Columns</b> (first row = headers):<br>
+        Clients: <span dir="ltr">name, phone</span><br>
+        Services: <span dir="ltr">name, price, currency</span> (optional extra column <span dir="ltr">body_part</span> = yes / no, only if a service asks for a body part)<br>
+        Employees: <span dir="ltr">name, specialty, salary, currency, commission_percent, notes</span>
+      </div>
+      <div class="card" style="margin-top:8px">
+        <b>Clients</b>
+        <div class="row" style="margin-top:6px">
+          <button class="grow small" data-setup-export="clients">⬇ Export</button>
+          <button class="grow small primary" data-setup-import="clients">⬆ Import</button>
+        </div>
+      </div>
+      <div class="card" style="margin-top:8px">
+        <b>Services</b>
+        <div class="row" style="margin-top:6px">
+          <button class="grow small" data-setup-export="services">⬇ Export</button>
+          <button class="grow small primary" data-setup-import="services">⬆ Import</button>
+        </div>
+      </div>
+      <div class="card" style="margin-top:8px">
+        <b>Employees</b>
+        <div class="row" style="margin-top:6px">
+          <button class="grow small" data-setup-export="employees">⬇ Export</button>
+          <button class="grow small primary" data-setup-import="employees">⬆ Import</button>
+        </div>
+      </div>
+      <input type="file" id="setupFile" accept=".csv,text/csv,text/plain,.txt" class="hidden">
+      <div class="small muted" style="margin-top:8px">
+        Tip: set the phone column to <b>Text</b> in your spreadsheet so numbers keep their leading 0.
+        PINs and vacations are never in the files; they are kept for employees whose name matches.
+      </div>
+      <div class="card" style="margin-top:12px">
+        <b>🧹 Clear one month of appointments &amp; payments</b>
+        <div class="small muted">Deletes only the month you choose. Lists, other months, expenses and settings stay. Save that month’s report first.</div>
+        <div class="row" style="margin-top:6px">
+          <input type="month" id="clearMonth" class="grow">
+          <button id="btnClearAppts" class="danger small">Clear month</button>
+        </div>
       </div>
     </div>
 
@@ -757,7 +820,7 @@
         <tr><td>Clear a payment</td><td>✓</td><td>—</td></tr>
         <tr><td>Open / close a day (Calendar)</td><td>✓</td><td>—</td></tr>
         <tr><td>Mark an employee off for today (Day grid)</td><td>✓</td><td>—</td></tr>
-        <tr><td>Reminders panel, backup banner, Print Day</td><td>✓</td><td>—</td></tr>
+        <tr><td>Reminders panel, backup banner, Day report, Calendar grid</td><td>✓</td><td>—</td></tr>
         <tr><td>Clients, Staff, Services, Expenses, Monthly, Reports, Help tabs</td><td>✓</td><td>—</td></tr>
         <tr><td>Backup, restore, erase, settings, PINs</td><td>✓</td><td>—</td></tr>
       </table>
@@ -786,7 +849,7 @@
         <li><b>The grid</b> — one column per employee, one row per 15 minutes. Tap an <b>empty slot</b> to book. Tap an <b>appointment block</b> to open it</li>
         <li><b>ON button under an employee's name</b> (owner) — marks them off for that day only (sick day, emergency). Tap again to bring them back. Vacations are set under Staff</li>
         <li><b>Totals bar</b> — the day's money totals</li>
-        <li><b>+ New Appointment</b>, <b>🖨 Print Day</b> (a list, owner) and <b>🖨 Print calendar grid</b> (owner) at the bottom. The grid print is the Day tab as you see it, employees as columns and time down the side, on one landscape page. It opens a preview first; press <b>Print / Save PDF</b></li>
+        <li><b>+ New Appointment</b>, and for the owner <b>📊 Day report</b> and <b>🗓 Calendar grid</b>, at the bottom. <b>Day report</b> is the one report for the day (see Reports). <b>Calendar grid</b> is the Day tab as you see it, employees as columns and time down the side, on one landscape page. It opens a preview with the title "Calendar grid"; press <b>PDF / Print</b></li>
         <li><b>Header "Today"</b> jumps back to today</li>
       </ul>
     </div>
@@ -802,7 +865,7 @@
         <li>Add more services if needed. Each starts when the previous one ends</li>
         <li>Check the start time → <b>Save</b></li>
       </ol>
-      <p class="small muted">Any start time works (for example 14:20), and the grid draws the booking at its exact minute. If the employee is busy, the app refuses and names the booking in the way: who, when and which client. Tap a booking in a client's History or in the Booked-on lookup to open it. Always enter the client's <b>phone number</b>: reminders need it.</p>
+      <p class="small muted">Any start time works (for example 14:20), and the grid draws the booking at its exact minute. If the employee is busy, the app refuses and names the booking in the way: who, when and which client. Tap a booking in a client's History or in the “Bookings created on…” card to open it. Always enter the client's <b>phone number</b>: reminders need it.</p>
     </div>
 
     <div class="card">
@@ -952,17 +1015,16 @@
       <h2>📊 Reports &amp; Monthly</h2>
       <p class="small"><b>Reports tab</b></p>
       <ul class="help">
-        <li><b>📊 Day report</b> — the day on screen, easy to read on the iPhone: money billed, collected (cash and card), what is still owed and who owes it, totals by employee, and every appointment with its payment status. <b>📤 Share</b> sends a short text summary (for example to WhatsApp). <b>PDF / Print</b> prints it or saves a PDF. The same report is on the Day tab (<b>📊 Day report</b>)</li>
-        <li><b>📄 Export CSV</b> — a spreadsheet file for Excel on a computer. It is not meant to be read on the iPhone</li>
-        <li><b>🖨 Print day sheet</b> — the same, formatted for paper (tomorrow's date is pre-filled). It opens an <b>on-screen preview</b> first; press <b>Print / Save PDF</b> there</li>
-        <li><b>🔍 Booked-on lookup</b> — shows appointments that were <i>created</i> on a given day (useful for "what did we book today?")</li>
+        <li><b>📊 Day report</b> — the one report for a day. Its title always says "Day report" and the date. It shows money billed, collected (cash and card) and still owed, who owes, totals by employee, and every appointment with its payment status. Buttons inside the report: <b>📤 Share</b> (a short text, for example to WhatsApp), <b>📄 CSV</b> (Excel file, for a computer) and <b>🖨 PDF / Print</b> (on the iPhone use <b>Safari</b>). Open it from the Day tab (the day you are looking at) or from Reports (pick any date). <b>📄 Day CSV</b> on the Reports card downloads the CSV directly</li>
+        <li><b>📊 Month report</b> — the one report for a month (income, payroll, expenses, unpaid by client). Title: "Month report" and the month. Same buttons inside: <b>📄 CSV</b> and <b>🖨 PDF / Print</b>. Open it from the Monthly tab or from Reports (pick a month)</li>
+        <li><b>🔍 Bookings created on…</b> — shows appointments that were <i>created</i> on a given day (useful for "what did we book today?"), who booked them and who last changed them. It updates as soon as you pick a date. It is about the day of booking, not the day of the appointment</li>
         <li><b>⚙️ Settings</b> — setup wizard, reminder settings, owner PIN &amp; sessions</li>
         <li><b>💾 Backup &amp; restore</b> — see below</li>
       </ul>
       <p class="small"><b>Monthly tab</b> — choose the month with ◀ ▶</p>
       <ul class="help">
         <li>Revenue per currency, by employee, payroll (base salary + commission), expenses, partially paid clients, and <b>Net per currency</b></li>
-        <li><b>📊 View / print month</b> opens the month report on screen (works on the iPhone); press <b>PDF / Print</b> to print or save a PDF. <b>📄 CSV</b> is the spreadsheet file for Excel on a computer</li>
+        <li><b>📊 Month report</b> opens the month on screen (works on the iPhone); inside it press <b>🖨 PDF / Print</b> or <b>📄 CSV</b>. <b>📄 Month CSV</b> downloads the spreadsheet directly</li>
       </ul>
       <p class="small muted">The day CSV and print show Cash and Card amounts but <b>not who received</b> the money. "Received by" is on each appointment (tap it).</p>
     </div>
@@ -974,8 +1036,7 @@
         <li><b>Morning:</b> unlock, check the Day tab and the reminder panel for tomorrow</li>
         <li><b>During the day:</b> mark each payment as it happens, with the right <i>Received by</i></li>
         <li><b>Evening — send tomorrow's reminders</b> (💬 Send all)</li>
-        <li><b>🖨 Print the day sheet</b> (Reports → Print day sheet → today)</li>
-        <li><b>📄 Export the day CSV</b> → save to iCloud</li>
+        <li><b>📊 Open the Day report</b> for today (Day tab → Day report) and print / save it, then <b>📄 CSV</b> inside it → save to iCloud</li>
         <li><b>💾 Download the JSON backup</b> — <u>most important, never skip</u> → iCloud, and email it to yourself. The banner turns green</li>
         <li><b>🔒 Lock the phone</b> before you leave</li>
       </ol>
@@ -1069,12 +1130,12 @@
         <li><b>"Did you send it?" did not appear</b> — a banner in the Reminders panel asks the same thing. Answer Yes or No there</li>
         <li><b>A reminder shows "No phone"</b> — add or fix the phone number in Clients</li>
         <li><b>A payment looks wrong</b> — tap the appointment → Update Payment (or Clear Payment as owner) and enter it again</li>
-        <li><b>Something looks missing</b> — check the date on the Day tab and the Booked-on lookup before assuming it was lost. Then compare with your latest backup</li>
+        <li><b>Something looks missing</b> — check the date on the Day tab and the “Bookings created on…” card before assuming it was lost. Then compare with your latest backup</li>
       </ul>
     </div>
 
     <div class="card center">
-      <p class="small muted">Limage5 — built for offline use on iPhone.<br>All data stays on this device until you export it.</p>
+      <p class="small muted">Limage7 — built for offline use on iPhone.<br>All data stays on this device until you export it.</p>
     </div>
   </section>
 
@@ -1106,7 +1167,7 @@ var STORE_KEY = NEW_STORE_KEY;
 var MIGRATED_FLAG_KEY = 'salon_app_v5_migrated';
 var BACKUP_TS_KEY = 'salon_app_v5_lastbackup';
 var SNAP_KEY = 'salon_app_v5_snapshot';
-var APP_VERSION = 'Limage5';
+var APP_VERSION = 'Limage7';
 var FRESH_INSTALL = false;
 /* Limage5 session actor — not persisted. Who is using the phone right now.
    role: 'owner' | 'employee' | 'locked'
@@ -1793,9 +1854,9 @@ document.getElementById('wizNext').onclick = function(){
 };
 
 function applySettingsToUI(){
-  var name = DB.settings.salonName || 'Limage5';
+  var name = DB.settings.salonName || 'Limage7';
   document.getElementById('appTitle').textContent = name;
-  document.title = name + ' — Limage5';
+  document.title = name + ' — Limage7';
   var ls = document.getElementById('lockSalonName');
   if(ls) ls.textContent = name;
   applyRoleUI();
@@ -3190,7 +3251,6 @@ document.getElementById('btnOwnerPin').onclick = function(){
 
 document.getElementById('dayDate').value = selectedDate;
 document.getElementById('bookedOnDate').value = todayYmd();
-document.getElementById('printDate').value = addDays(todayYmd(), 1);
 var expDateEl = document.getElementById('exportDayDate');
 if(expDateEl) expDateEl.value = todayYmd();
 document.getElementById('btnToday').onclick = function(){
@@ -3487,25 +3547,59 @@ document.getElementById('nextDay').onclick = function(){
 };
 document.getElementById('dayDate').onchange = renderDay;
 document.getElementById('btnQuickAdd').onclick = function(){ openBooking({ date: dayDateYmd() }); };
-document.getElementById('btnPrintNext').onclick = function(){ printDaySheet(dayDateYmd()); };
 
 /* Print the calendar exactly as the Day tab shows it (employees as columns, time down the side) */
 function printDayGrid(){
-  var table = document.querySelector('#dayGridHolder table');
-  if(!table){ S.toast('Nothing to print: add staff first'); return; }
   var dateYmd = dayDateYmd();
-  var clone = table.cloneNode(true);
-  var junk = clone.querySelectorAll('[data-emp-toggle]');
-  for(var i=0;i<junk.length;i++) junk[i].parentNode.removeChild(junk[i]);
-  var cls = clone.querySelectorAll('.moving,.copying');
-  for(var j=0;j<cls.length;j++){ cls[j].classList.remove('moving'); cls[j].classList.remove('copying'); }
+  var emps = DB().employees;
+  if(!emps.length){ S.toast('Nothing to print: add staff first'); return; }
+  var appts = S.apptsOnDate(dateYmd);
+  var PX = 22; /* pixels per 15 minutes */
+  var startMin = DB().settings.openHour * 60, endMin = DB().settings.closeHour * 60;
+  appts.forEach(function(a){ (a.services||[]).forEach(function(sv){
+    if(sv.startMin < startMin) startMin = sv.startMin;
+    if(sv.startMin + sv.durationMin > endMin) endMin = sv.startMin + sv.durationMin;
+  }); });
+  startMin = Math.floor(startMin / 15) * 15; endMin = Math.ceil(endMin / 15) * 15;
+  PX = Math.max(11, Math.min(22, Math.floor(580 / ((endMin - startMin) / 15))));
+  var H = (endMin - startMin) / 15 * PX;
   var salon = (DB().settings && DB().settings.salonName) || 'Salon';
-  var n = S.apptsOnDate(dateYmd).length;
-  var html = '<div class="printSheet gridPrint">' +
+  var colW = (100 / (emps.length + 0.5)).toFixed(3);
+  var timeW = (100 - colW * emps.length).toFixed(3);
+  var lines = 'background-image:repeating-linear-gradient(to bottom,#ccc 0,#ccc 1px,transparent 1px,transparent ' + PX + 'px);';
+  var h = '<div class="printSheet pgrid">' +
     '<div class="printHead">' + S.esc(salon) + ' — ' + S.esc(S.fmtDateLong(dateYmd)) + '</div>' +
-    '<div class="small" style="margin-bottom:6px">' + n + ' appointment(s) · printed ' + S.esc(S.fmtDateTimeShort(Date.now())) + '</div>' +
-    clone.outerHTML + '</div>';
-  showPrintPreview(html, { landscape: true });
+    '<div class="small" style="margin-bottom:6px">' + appts.length + ' appointment(s) · printed ' + S.esc(S.fmtDateTimeShort(Date.now())) + '</div>' +
+    '<div class="pgRow pgHead"><div class="pgTime" style="width:' + timeW + '%">Time</div>';
+  emps.forEach(function(e){
+    h += '<div class="pgCol" style="width:' + colW + '%"><b dir="rtl">' + S.esc(e.nameAr) + '</b></div>';
+  });
+  h += '</div><div class="pgRow"><div class="pgTime" style="width:' + timeW + '%;height:' + H + 'px;position:relative">';
+  for(var m = startMin; m < endMin; m += 60){
+    h += '<span style="position:absolute;top:' + ((m - startMin) / 15 * PX) + 'px;right:2px">' + S.esc(S.fmtHM(m)) + '</span>';
+  }
+  h += '</div>';
+  emps.forEach(function(e){
+    var off = !S.empAvailableOn(e.id, dateYmd);
+    h += '<div class="pgCol pgBody' + (off ? ' pgOff' : '') + '" style="width:' + colW + '%;height:' + H + 'px;' + lines + '">';
+    appts.forEach(function(a){
+      var c = S.clientById(a.clientId);
+      var nm = c ? c.nameAr : (a.clientNameSnapshot || '');
+      var pay = S.apptPaymentTotals(a);
+      (a.services||[]).forEach(function(sv){
+        if(sv.empId !== e.id) return;
+        var top = (sv.startMin - startMin) / 15 * PX;
+        var ht = Math.max(PX * 0.75, sv.durationMin / 15 * PX);
+        h += '<div class="pgAppt' + (pay.status === 'paid' ? ' pgPaid' : '') + '" style="top:' + top + 'px;height:' + (ht - 1) + 'px">' +
+          '<div dir="rtl" class="pgNm">' + S.esc(nm) + '</div>' +
+          '<div>' + S.esc(sv.name) + (sv.bodyPart ? ' · ' + S.esc(sv.bodyPart) : '') + '</div>' +
+          '<div>' + S.esc(S.fmtHM(sv.startMin) + '–' + S.fmtHM(sv.startMin + sv.durationMin)) + '</div></div>';
+      });
+    });
+    h += '</div>';
+  });
+  h += '</div></div>';
+  showPrintPreview(h, { landscape: true, title: '🗓 Calendar grid — ' + S.fmtDateLong(dateYmd) });
 }
 document.getElementById('btnPrintGrid').onclick = printDayGrid;
 
@@ -4378,20 +4472,20 @@ function clientHistory(id){
 /* ============================================================
    REPORTS TAB
    ============================================================ */
-function renderReportsReal(){ renderBackupInfo(); }
+function renderReportsReal(){ renderBackupInfo(); if(window.__runBookedOn) window.__runBookedOn(); }
 
-document.getElementById('btnBookedOn').onclick = function(){
+function runBookedOn(){
   var d = document.getElementById('bookedOnDate').value;
   if(!d) return;
   var list = [];
   var all = DB().appointments;
   for(var i=0;i<all.length;i++) if(all[i].bookedOn === d) list.push(all[i]);
   var holder = document.getElementById('bookedOnResult');
-  if(!list.length){ holder.innerHTML = '<div class="empty">Nothing booked on this day.</div>'; return; }
+  if(!list.length){ holder.innerHTML = '<div class="empty">No appointments were created on ' + S.esc(d) + '.</div>'; return; }
   list.sort(function(a,b){
     return (a.date + String(10000+a.startMin)).localeCompare(b.date + String(10000+b.startMin));
   });
-  var html = '<div class="small muted">'+list.length+' appointment(s) created:</div>';
+  var html = '<div class="small muted">'+list.length+' appointment(s) created on ' + S.esc(d) + ':</div>';
   for(var j=0;j<list.length;j++){
     var a = list[j];
     var c = S.clientById(a.clientId);
@@ -4407,6 +4501,7 @@ document.getElementById('btnBookedOn').onclick = function(){
     html += '<div class="listRow" data-bk-appt="'+a.id+'" style="cursor:pointer"><div class="grow">' +
       '<div class="nmAr">'+S.esc(name)+'</div>' +
       '<div class="meta">For '+S.esc(a.date)+' at '+S.esc(S.fmtHM(a.startMin))+' · tap to open</div>' +
+      '<div class="meta">Booked by '+S.esc((a.bookedBy && a.bookedBy.name) || '—')+(a.lastChangedBy && a.lastChangedBy.at && a.lastChangedBy.at !== (a.bookedBy && a.bookedBy.at) ? ' · last changed by '+S.esc(a.lastChangedBy.name||'—')+' ('+S.esc(S.fmtDateTimeShort(a.lastChangedBy.at))+')' : '')+'</div>' +
       '<div class="small">'+svc+'</div>' +
       '<div class="totalsBar" style="margin-top:6px">'+S.totalsBarHtml(pay.totals, pay.paid)+'</div>' +
     '</div></div>';
@@ -4416,7 +4511,10 @@ document.getElementById('btnBookedOn').onclick = function(){
   for(var bki=0; bki<bkRows.length; bki++){
     (function(row){ row.onclick = function(){ openApptActions(row.dataset.bkAppt); }; })(bkRows[bki]);
   }
-};
+}
+window.__runBookedOn = runBookedOn;
+document.getElementById('btnBookedOn').onclick = runBookedOn;
+document.getElementById('bookedOnDate').onchange = runBookedOn;
 
 /* ============================================================
    DAY CSV EXPORT (with totals + unpaid by employee)
@@ -4638,12 +4736,15 @@ function buildDayCsv(dateYmd){
   return '\uFEFF' + rows.join('\r\n');
 }
 
-document.getElementById('btnExportDayCsv').onclick = function(){
-  var d = document.getElementById('exportDayDate').value;
-  if(!d){ S.toast('Pick a date'); return; }
+function exportDayCsv(d){
   var csv = buildDayCsv(d);
   downloadBlob(csv, 'salon_day_' + d + '.csv', 'text/csv;charset=utf-8');
   S.toast('Exported ' + d);
+}
+document.getElementById('btnExportDayCsv').onclick = function(){
+  var d = document.getElementById('exportDayDate').value;
+  if(!d){ S.toast('Pick a date'); return; }
+  exportDayCsv(d);
 };
 
 document.getElementById('btnPreviewDayCsv').onclick = function(){
@@ -4653,66 +4754,10 @@ document.getElementById('btnPreviewDayCsv').onclick = function(){
 };
 document.getElementById('btnDayReport').onclick = function(){ showDayReport(dayDateYmd()); };
 
-/* (old inline preview, no longer used) */
-function legacyDayPreview(d){
-  var appts = S.apptsOnDate(d);
-  var totals = {}, paids = {};
-  var curs = S.activeCurrencies();
-  for(var ci=0;ci<curs.length;ci++){ totals[curs[ci].code]=0; paids[curs[ci].code]=0; }
-  for(var i=0;i<appts.length;i++){
-    var pt = S.apptPaymentTotals(appts[i]);
-    for(var k in pt.totals){
-      if(!Object.prototype.hasOwnProperty.call(pt.totals,k)) continue;
-      if(totals[k] == null) totals[k]=0;
-      if(paids[k] == null) paids[k]=0;
-      totals[k] += pt.totals[k]||0;
-      paids[k]  += pt.paid[k]||0;
-    }
-  }
-  var html = '<div class="small"><b>' + S.esc(S.fmtDateLong(d)) + '</b> — ' + appts.length + ' appointment(s)</div>';
-  if(!appts.length){
-    html += '<div class="empty">No appointments on this day.</div>';
-  } else {
-    for(var j=0;j<appts.length;j++){
-      var a = appts[j];
-      var c = S.clientById(a.clientId);
-      var nm = c ? c.nameAr : (a.clientNameSnapshot||'');
-      html += '<div class="card" style="margin:6px 0;padding:8px">' +
-        '<div class="ar" style="direction:rtl;font-weight:700">' + S.esc(nm) + '</div>' +
-        '<div class="small muted">' + S.esc(S.fmtHM(a.startMin)) + '–' + S.esc(S.fmtHM(a.startMin + a.totalMin)) + '</div>';
-      for(var m=0;m<a.services.length;m++){
-        var s = a.services[m];
-        var e = S.empById(s.empId);
-        html += '<div class="small">' +
-          S.esc(s.name) + (s.bodyPart ? ' (' + S.esc(s.bodyPart) + ')' : '') +
-          ' — ' + S.esc(e ? e.nameAr : '?') +
-          ' — ' + S.esc(S.fmtMoney(s.price||0, s.currency||'NIS')) +
-        '</div>';
-      }
-      html += '</div>';
-    }
-  }
-  var totLines = '';
-  for(var n=0;n<curs.length;n++){
-    var cur = curs[n];
-    var t = totals[cur.code]||0;
-    var p = paids[cur.code]||0;
-    if(t===0 && p===0) continue;
-    totLines += '<div><b>' + cur.code + ':</b> Total ' + S.fmtMoney(t, cur.code) +
-      ' · Paid ' + S.fmtMoney(p, cur.code) +
-      ' · Outstanding ' + S.fmtMoney(t - p, cur.code) + '</div>';
-  }
-  if(totLines){
-    html += '<div class="totalsBar" style="flex-direction:column;align-items:flex-start">' + totLines + '</div>';
-  }
-  document.getElementById('dayCsvPreview').innerHTML = html;
-}
-
 /* ============================================================
    MONTHLY CSV EXPORT + PRINT
    ============================================================ */
-document.getElementById('btnMonCsv').onclick = function(){
-  var y = S.monYear, m = S.monMonth;
+function exportMonthCsv(y, m){
   if(y == null || m == null){ S.toast('Open Monthly tab first'); return; }
 
   var rep = S.computeMonthReport(y, m);
@@ -4902,10 +4947,10 @@ document.getElementById('btnMonCsv').onclick = function(){
   var fname = 'salon_month_' + y + '-' + S.pad(m+1) + '.csv';
   downloadBlob(csv, fname, 'text/csv;charset=utf-8');
   S.toast('Exported ' + label);
-};
+}
+document.getElementById('btnMonCsv').onclick = function(){ exportMonthCsv(S.monYear, S.monMonth); };
 
-document.getElementById('btnMonPrint').onclick = function(){
-  var y = S.monYear, m = S.monMonth;
+function showMonthReport(y, m){
   if(y == null || m == null){ S.toast('Open Monthly tab first'); return; }
 
   var rep = S.computeMonthReport(y, m);
@@ -4935,7 +4980,8 @@ document.getElementById('btnMonPrint').onclick = function(){
     S.pad(now.getMinutes());
 
   var h = '<div class="printSheet">';
-  h += '<div class="printHead">' + S.esc(salonName) + ' — Monthly Report</div>';
+  h += '<div class="printHead">Month report — ' + S.esc(label) + '</div>';
+  h += '<div class="small muted" style="margin-bottom:6px">' + S.esc(salonName) + '</div>';
   h += '<div style="font-size:13px">' + S.esc(label) + ' · ' + rep.apptCount + ' appointment(s)</div>';
   h += '<div style="font-size:12px;color:#666">Printed: ' + S.esc(printedAt) + '</div>';
 
@@ -5160,8 +5206,16 @@ document.getElementById('btnMonPrint').onclick = function(){
 
   h += '</div>';
 
-  showPrintPreview(h);
-};
+  showPrintPreview(h, { title: '📊 Month report — ' + label, csvFn: function(){ exportMonthCsv(y, m); } });
+}
+document.getElementById('btnMonPrint').onclick = function(){ showMonthReport(S.monYear, S.monMonth); };
+(function(){
+  var el = document.getElementById('repMonth');
+  if(el && !el.value) el.value = S.ymd(new Date()).slice(0,7);
+  function pick(){ var v = el.value; if(!/^\d{4}-\d{2}$/.test(v)){ S.toast('Pick a month'); return null; } return [Number(v.slice(0,4)), Number(v.slice(5,7)) - 1]; }
+  document.getElementById('btnRepMonth').onclick = function(){ var p = pick(); if(p) showMonthReport(p[0], p[1]); };
+  document.getElementById('btnRepMonthCsv').onclick = function(){ var p = pick(); if(p) exportMonthCsv(p[0], p[1]); };
+})();
 
 
 /* ============================================================
@@ -5175,15 +5229,21 @@ function showPrintPreview(innerHtml, opts){
   ov.id = 'printPreview';
   ov.innerHTML =
     '<div class="ppBar">' +
+      (opts.title ? '<div class="ppTitle">' + S.esc(opts.title) + '</div>' : '') +
+      '<div class="ppBtns">' +
       '<button class="grow" id="ppClose">✕ Close</button>' +
       (opts.shareText ? '<button class="grow" id="ppShare">📤 Share</button>' : '') +
+      (opts.csvFn ? '<button class="grow" id="ppCsv">📄 CSV</button>' : '') +
       '<button class="primary grow" id="ppPrint">🖨 PDF / Print</button>' +
+      '</div>' +
     '</div>' +
     '<div class="ppPaper"><div class="ppSheet">' + innerHtml + '</div></div>';
   document.body.appendChild(ov);
   document.getElementById('ppClose').onclick = function(){
     if(ov.parentNode) ov.parentNode.removeChild(ov);
   };
+  var csvBtn = document.getElementById('ppCsv');
+  if(csvBtn) csvBtn.onclick = function(){ opts.csvFn(); };
   var shareBtn = document.getElementById('ppShare');
   if(shareBtn) shareBtn.onclick = function(){
     var txt = opts.shareText;
@@ -5198,6 +5258,11 @@ function showPrintPreview(innerHtml, opts){
   };
   document.getElementById('ppPrint').onclick = function(){
     var area = document.getElementById('printArea');
+    var oldTitle = document.title;
+    if(opts.title){
+      var pt = String(opts.title).replace(/^[^A-Za-z0-9\u0600-\u06FF]+/, '');
+      document.title = (DB().settings.salonName ? DB().settings.salonName + ' - ' : '') + pt;
+    }
     area.innerHTML = innerHtml;
     area.classList.remove('hidden');
     var pageStyle = null;
@@ -5209,11 +5274,17 @@ function showPrintPreview(innerHtml, opts){
     }
     setTimeout(function(){
       try{ window.print(); }catch(e){ S.toast('Printing is not available here'); }
-      setTimeout(function(){
+      var cleaned = false;
+      function cleanup(){
+        if(cleaned) return; cleaned = true;
+        window.removeEventListener('afterprint', cleanup);
         area.classList.add('hidden');
         area.innerHTML = '';
+        document.title = oldTitle;
         if(pageStyle && pageStyle.parentNode) pageStyle.parentNode.removeChild(pageStyle);
-      }, 3000);
+      }
+      window.addEventListener('afterprint', cleanup);
+      setTimeout(cleanup, 120000);
     }, 100);
   };
 }
@@ -5294,8 +5365,8 @@ function showDayReport(dateYmd){
 
   var salon = (DB().settings && DB().settings.salonName) || 'Salon';
   var html = '<div class="rpt">' +
-    '<div class="rptTitle">' + S.esc(salon) + '</div>' +
-    '<div>' + S.esc(S.fmtDateLong(dateYmd)) + ' · ' + appts.length + ' appointment(s)</div>' +
+    '<div class="rptTitle">Day report — ' + S.esc(S.fmtDateLong(dateYmd)) + '</div>' +
+    '<div>' + S.esc(salon) + ' · ' + appts.length + ' appointment(s)</div>' +
     '<div class="small muted">Printed ' + S.esc(S.fmtDateTimeShort(Date.now())) + '</div>';
 
   var txt = salon + ' — ' + S.fmtDateLong(dateYmd) + '\n' + appts.length + ' appointment(s)\n';
@@ -5348,214 +5419,9 @@ function showDayReport(dateYmd){
   }
 
   html += '<h3>Appointments</h3>' + (apptHtml || '<div class="small muted">No appointments on this day.</div>') + '</div>';
-  showPrintPreview(html, { shareText: txt, shareTitle: salon + ' ' + dateYmd });
+  showPrintPreview(html, { shareText: txt, shareTitle: salon + ' ' + dateYmd, title: '📊 Day report — ' + S.fmtDateLong(dateYmd),
+    csvFn: function(){ exportDayCsv(dateYmd); } });
 }
-
-/* ============================================================
-   PRINT DAY SHEET
-   ============================================================ */
-function printDaySheet(dateYmd){
-  var appts = S.apptsOnDate(dateYmd);
-  var curs = S.activeCurrencies();
-  var html = '<div class="printSheet">';
-  var name = DB().settings.salonName || 'Salon';
-  html += '<div style="font-size:12px;color:#666;margin-bottom:2px">' + S.esc(name) + '</div>';
-  html += '<div class="printHead">'+S.esc(S.fmtDateLong(dateYmd))+' — '+appts.length+' appointment(s)</div>';
-  if(!appts.length){
-    html += '<div>No appointments.</div>';
-  } else {
-    var unpaidByClient = {};
-
-    for(var i=0;i<appts.length;i++){
-      var a = appts[i];
-      var c = S.clientById(a.clientId);
-      var cname = c ? c.nameAr : (a.clientNameSnapshot||'');
-      var phone = c ? (c.phone||'') : (a.clientPhoneSnapshot||'');
-      var start = a.startMin;
-      var end = a.startMin + a.totalMin;
-      var svcs = '';
-      for(var j=0;j<a.services.length;j++){
-        var s = a.services[j];
-        var e = S.empById(s.empId);
-        var priceTxt = (Number(s.price)>0) ? ' — '+S.fmtMoney(s.price, s.currency||'NIS') : '';
-        svcs += '<div class="svc">' +
-          S.esc(S.fmtHM(s.startMin))+'–'+S.esc(S.fmtHM(s.startMin+s.durationMin))+' · '+
-          S.esc(s.name)+(s.bodyPart?' ('+S.esc(s.bodyPart)+')':'')+
-          ' — <span dir="rtl">'+S.esc(e?e.nameAr:'?')+'</span>'+
-          S.esc(priceTxt) +
-        '</div>';
-      }
-      html += '<div class="printRow">' +
-        '<div class="time">'+S.esc(S.fmtHM(start))+' – '+S.esc(S.fmtHM(end))+'</div>' +
-        '<div class="ar">'+S.esc(cname)+' &nbsp; '+S.esc(phone)+'</div>' +
-        svcs +
-        (a.notes ? '<div class="svc"><i>Notes: '+S.esc(a.notes)+'</i></div>' : '') +
-      '</div>';
-
-      /* Build unpaid-by-client data */
-      var svcList = a.services || [];
-      var totalsPerCur = {};
-      for(var si=0; si<svcList.length; si++){
-        var sc = svcList[si].currency || 'NIS';
-        if(totalsPerCur[sc] == null) totalsPerCur[sc] = 0;
-        totalsPerCur[sc] += Number(svcList[si].price)||0;
-      }
-      var paidPerCur = {};
-      if(a.paid && typeof a.paid === 'object'){
-        for(var pk in a.paid){
-          if(!Object.prototype.hasOwnProperty.call(a.paid,pk)) continue;
-          var entryP = a.paid[pk];
-          paidPerCur[pk] = (entryP && typeof entryP === 'object')
-            ? (Number(entryP.amount)||0)
-            : (Number(entryP)||0);
-        }
-      }
-      var clientKeyPrint = a.clientId || ('name:'+(a.clientNameSnapshot||''));
-      if(!unpaidByClient[clientKeyPrint]){
-        unpaidByClient[clientKeyPrint] = {
-          name: c ? c.nameAr : (a.clientNameSnapshot||''),
-          phone: c ? (c.phone||'') : (a.clientPhoneSnapshot||''),
-          services: [],
-          subtotal: {}
-        };
-      }
-      for(var sj=0; sj<svcList.length; sj++){
-        var s2 = svcList[sj];
-        var cur2 = s2.currency || 'NIS';
-        var svcPrice = Number(s2.price)||0;
-        var curTotal = totalsPerCur[cur2]||0;
-        var curPaid = paidPerCur[cur2]||0;
-        var share = (curTotal > 0) ? (svcPrice / curTotal) : 0;
-        var paidShare = curPaid * share;
-        var unpaidShare = svcPrice - paidShare;
-        if(a.fullySettled) unpaidShare = 0;
-        var empE = S.empById(s2.empId);
-        unpaidByClient[clientKeyPrint].services.push({
-          name: s2.name,
-          bodyPart: s2.bodyPart || '',
-          empName: empE ? empE.nameAr : '?',
-          price: svcPrice,
-          paid: paidShare,
-          unpaid: unpaidShare,
-          currency: cur2
-        });
-        if(unpaidShare > 0.001){
-          if(!unpaidByClient[clientKeyPrint].subtotal[cur2]) {
-            unpaidByClient[clientKeyPrint].subtotal[cur2] = 0;
-          }
-          unpaidByClient[clientKeyPrint].subtotal[cur2] += unpaidShare;
-        }
-      }
-    }
-
-        var totals = {}, paids = {}, cashT = {}, cardT = {};
-    for(var ci=0;ci<curs.length;ci++){
-      var codeI = curs[ci].code;
-      totals[codeI]=0; paids[codeI]=0; cashT[codeI]=0; cardT[codeI]=0;
-    }
-    for(var k=0;k<appts.length;k++){
-      var pt = S.apptPaymentTotals(appts[k]);
-      for(var ck in pt.totals){
-        if(!Object.prototype.hasOwnProperty.call(pt.totals,ck)) continue;
-        if(totals[ck] == null) totals[ck]=0;
-        if(paids[ck] == null) paids[ck]=0;
-        if(cashT[ck] == null) cashT[ck]=0;
-        if(cardT[ck] == null) cardT[ck]=0;
-        totals[ck] += pt.totals[ck]||0;
-        paids[ck] += pt.paid[ck]||0;
-        cashT[ck] += pt.paidCash[ck]||0;
-        cardT[ck] += pt.paidCard[ck]||0;
-      }
-    }
-        var totHtml = '';
-    for(var m=0;m<curs.length;m++){
-      var cur = curs[m];
-      var t = totals[cur.code]||0, p = paids[cur.code]||0;
-      var cashP = cashT[cur.code]||0;
-      var cardP = cardT[cur.code]||0;
-      if(t===0 && p===0) continue;
-      var detail = '';
-      if(p > 0){
-        if(cashP > 0 && cardP > 0){
-          detail = ' (paid '+S.fmtMoney(p,cur.code)+' — cash '+S.fmtMoney(cashP,cur.code)+' / card '+S.fmtMoney(cardP,cur.code)+')';
-        } else if(cardP > 0){
-          detail = ' (paid '+S.fmtMoney(p,cur.code)+' — card)';
-        } else {
-          detail = ' (paid '+S.fmtMoney(p,cur.code)+' — cash)';
-        }
-      }
-      totHtml += '<div>'+cur.code+' total: '+S.fmtMoney(t,cur.code)+detail+'</div>';
-    }
-    if(totHtml) html += '<div class="printTotals">'+totHtml+'</div>';
-
-        var clientKeys = Object.keys(unpaidByClient);
-    var unpaidClients = [];
-    for(var ck=0; ck<clientKeys.length; ck++){
-      var cData = unpaidByClient[clientKeys[ck]];
-      if(!cData || !cData.subtotal) continue;
-      var hasUnpaid = false;
-      for(var cCy in cData.subtotal){
-        if(!Object.prototype.hasOwnProperty.call(cData.subtotal,cCy)) continue;
-        if(cData.subtotal[cCy] > 0.001){ hasUnpaid = true; break; }
-      }
-      if(hasUnpaid) unpaidClients.push(cData);
-    }
-
-    if(unpaidClients.length){
-      var unpaidHtml = '<div style="font-weight:700;margin-bottom:6px">Unpaid by client</div>';
-      var grandTotals = {};
-      for(var uc=0; uc<unpaidClients.length; uc++){
-        var cl = unpaidClients[uc];
-        unpaidHtml += '<div style="margin-top:8px">';
-        unpaidHtml += '<div><span dir="rtl" style="font-weight:700">'+S.esc(cl.name)+'</span>';
-        if(cl.phone) unpaidHtml += ' &nbsp; '+S.esc(cl.phone);
-        unpaidHtml += '</div>';
-        for(var sv=0; sv<cl.services.length; sv++){
-          var sr = cl.services[sv];
-          if(sr.unpaid <= 0.001) continue;
-          unpaidHtml += '<div style="font-size:12px;margin-left:12px">· '+
-            S.esc(sr.name)+(sr.bodyPart ? ' ('+S.esc(sr.bodyPart)+')' : '')+
-            ' — <span dir="rtl">'+S.esc(sr.empName)+'</span> — '+
-            S.esc(S.fmtMoney(sr.price, sr.currency))+
-            ' · paid '+S.esc(S.fmtMoney(sr.paid, sr.currency))+
-            ' · <b>unpaid '+S.esc(S.fmtMoney(sr.unpaid, sr.currency))+'</b></div>';
-        }
-        var subParts = [];
-        for(var sCy in cl.subtotal){
-          if(!Object.prototype.hasOwnProperty.call(cl.subtotal,sCy)) continue;
-          if(cl.subtotal[sCy] <= 0.001) continue;
-          subParts.push(S.fmtMoney(cl.subtotal[sCy], sCy));
-          if(!grandTotals[sCy]) grandTotals[sCy] = 0;
-          grandTotals[sCy] += cl.subtotal[sCy];
-        }
-        unpaidHtml += '<div style="font-size:13px;margin-top:2px"><b>Subtotal:</b> '+
-          S.esc(subParts.join(' · '))+'</div>';
-        unpaidHtml += '</div>';
-      }
-      /* Grand total line */
-      var gtParts = [];
-      for(var gCy in grandTotals){
-        if(!Object.prototype.hasOwnProperty.call(grandTotals,gCy)) continue;
-        if(grandTotals[gCy] <= 0.001) continue;
-        gtParts.push(S.fmtMoney(grandTotals[gCy], gCy));
-      }
-      if(gtParts.length){
-        unpaidHtml += '<div style="margin-top:10px;padding-top:6px;border-top:1px solid #333;font-weight:700">'+
-          'TOTAL UNPAID: '+S.esc(gtParts.join(' · '))+'</div>';
-      }
-      html += '<div class="printTotals" style="border-top:1px dashed #666;margin-top:14px">' +
-        unpaidHtml +
-      '</div>';
-    }
-  }
-   html += '</div>';
-  showPrintPreview(html);
-}
-document.getElementById('btnPrintDate').onclick = function(){
-  var d = document.getElementById('printDate').value;
-  if(!d){ S.toast('Pick a date'); return; }
-  printDaySheet(d);
-};
 
 /* ============================================================
    BACKUP / RESTORE / RESET
@@ -5771,6 +5637,206 @@ function showRestoreSheet(data, hdr, fileName){
     location.reload();
   };
 }
+
+/* ---------- setup lists (CSV) ---------- */
+function csvCell(v){ v = (v==null) ? '' : String(v); return /[",\n\r;]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v; }
+function csvLine(a){ return a.map(csvCell).join(','); }
+function parseCsv(text){
+  text = String(text||'').replace(/^\uFEFF/,'');
+  var first = text.split(/\r?\n/)[0] || '';
+  var delim = ',';
+  var cnt = { ',': (first.match(/,/g)||[]).length, ';': (first.match(/;/g)||[]).length, '\t': (first.match(/\t/g)||[]).length };
+  if(cnt[';'] > cnt[delim]) delim = ';';
+  if(cnt['\t'] > cnt[delim]) delim = '\t';
+  var rows = [], row = [], cell = '', q = false;
+  for(var i=0;i<text.length;i++){
+    var ch = text.charAt(i);
+    if(q){
+      if(ch === '"'){ if(text.charAt(i+1) === '"'){ cell += '"'; i++; } else q = false; }
+      else cell += ch;
+    } else if(ch === '"'){ q = true; }
+    else if(ch === delim){ row.push(cell); cell = ''; }
+    else if(ch === '\n' || ch === '\r'){
+      if(ch === '\r' && text.charAt(i+1) === '\n') i++;
+      row.push(cell); cell = ''; rows.push(row); row = [];
+    } else cell += ch;
+  }
+  if(cell !== '' || row.length){ row.push(cell); rows.push(row); }
+  return rows.filter(function(r){ return r.some(function(c){ return String(c).trim() !== ''; }); });
+}
+var SETUP_COLS = {
+  clients:   { name:['name','client','namear','الاسم','اسم'], phone:['phone','mobile','tel','telephone','هاتف','جوال'] },
+  services:  { name:['name','service','الخدمة','اسم'], price:['price','defaultprice','السعر'], currency:['currency','cur','العملة'], body_part:['bodypart','body_part','needsbodypart','body part'] },
+  employees: { name:['name','employee','namear','الاسم','اسم'], specialty:['specialty','speciality','التخصص'], salary:['salary','basesalary','الراتب'],
+               currency:['currency','salarycurrency','cur','العملة'], commission_percent:['commissionpercent','commission_percent','commission','commissionpct','العمولة'], notes:['notes','note','ملاحظات'] }
+};
+function normHead(h){ return String(h||'').trim().toLowerCase().replace(/[\s_\-]+/g,function(m){ return m; }); }
+function findCol(headers, aliases){
+  for(var i=0;i<headers.length;i++){
+    var h = normHead(headers[i]), h2 = h.replace(/[\s_\-]+/g,'');
+    for(var j=0;j<aliases.length;j++){
+      if(h === aliases[j] || h2 === aliases[j].replace(/[\s_\-]+/g,'')) return i;
+    }
+  }
+  return -1;
+}
+function numOr(v, def){ var n = parseFloat(String(v||'').replace(/,/g,'').trim()); return isFinite(n) ? n : def; }
+function cleanPhone(v){ return String(v||'').trim().replace(/[^\d+]/g,'').replace(/(?!^)\+/g,''); }
+function yesNo(v){ return /^(y|yes|true|1|نعم)$/i.test(String(v||'').trim()); }
+
+function exportSetup(kind){
+  var db = DB(), rows = [];
+  if(kind === 'clients'){
+    rows.push(csvLine(['name','phone']));
+    db.clients.forEach(function(c){ rows.push(csvLine([c.nameAr, c.phone || ''])); });
+  } else if(kind === 'services'){
+    var anyBP = db.services.some(function(v){ return v.needsBodyPart; });
+    rows.push(csvLine(['name','price','currency'].concat(anyBP ? ['body_part'] : [])));
+    db.services.forEach(function(v){ rows.push(csvLine([v.name, v.defaultPrice == null ? '' : v.defaultPrice, v.currency || 'NIS'].concat(anyBP ? [v.needsBodyPart ? 'yes' : 'no'] : []))); });
+  } else {
+    rows.push(csvLine(['name','specialty','salary','currency','commission_percent','notes']));
+    db.employees.forEach(function(e){ rows.push(csvLine([e.nameAr, e.specialty || '', e.baseSalary || 0, e.salaryCurrency || 'NIS', e.commissionPct || 0, e.notes || ''])); });
+  }
+  var fname = 'limage-' + kind + '-' + S.ymd(new Date()) + '.csv';
+  downloadBlob('\uFEFF' + rows.join('\r\n') + '\r\n', fname, 'text/csv;charset=utf-8');
+  S.toast('Saved: ' + fname);
+}
+
+/* turn file rows into the new list; returns {list, added, updated, removed[], problems[], blocked}  */
+function planSetup(kind, rows){
+  var db = DB(), problems = [];
+  if(!rows.length) return { error: 'The file is empty.' };
+  var headers = rows[0], spec = SETUP_COLS[kind], idx = {};
+  for(var k in spec){ if(Object.prototype.hasOwnProperty.call(spec,k)) idx[k] = findCol(headers, spec[k]); }
+  if(idx.name < 0) return { error: 'No "name" column found in the first row. Use Export to get a correct template.' };
+  var activeCodes = S.activeCurrencies().map(function(c){ return c.code; });
+  var defCur = activeCodes[0] || 'NIS';
+  function cur(v){ v = String(v||'').trim().toUpperCase(); if(!v) return defCur; if(activeCodes.indexOf(v) < 0){ problems.push('Currency "' + v + '" is not enabled; used ' + defCur); return defCur; } return v; }
+  function get(r, k){ return idx[k] >= 0 ? String(r[idx[k]] == null ? '' : r[idx[k]]).trim() : ''; }
+
+  var existing = kind==='clients' ? db.clients : kind==='services' ? db.services : db.employees;
+  function nameOf(o){ return kind==='services' ? o.name : o.nameAr; }
+  function keyOf(name, phone){ return (kind==='clients' && phone) ? 'p:' + phone.replace(/\D/g,'') : 'n:' + String(name).trim().toLowerCase(); }
+  var byKey = {};
+  existing.forEach(function(o){
+    byKey[keyOf(nameOf(o), o.phone || '')] = o;
+    if(kind==='clients') byKey['n:' + String(nameOf(o)).trim().toLowerCase()] = byKey['n:' + String(nameOf(o)).trim().toLowerCase()] || o;
+  });
+  var seen = {}, used = {}, list = [], added = 0, updated = 0;
+  for(var i=1;i<rows.length;i++){
+    var r = rows[i], name = get(r,'name');
+    if(!name){ problems.push('Row ' + (i+1) + ' has no name and was skipped'); continue; }
+    var phone = kind==='clients' ? cleanPhone(get(r,'phone')) : '';
+    var key = keyOf(name, phone);
+    if(seen[key]){ problems.push('Row ' + (i+1) + ' ("' + name + '") is a duplicate and was skipped'); continue; }
+    seen[key] = true;
+    var old = byKey[key];
+    if(!old && kind==='clients' && phone){ old = byKey['n:' + name.toLowerCase()]; }
+    if(old && used[old.id]) old = null;
+    var o;
+    if(old){ o = JSON.parse(JSON.stringify(old)); used[old.id] = true; updated++; }
+    else { o = { id: S.uid() }; added++; if(kind==='clients') o.createdAt = Date.now(); }
+    if(kind==='clients'){ o.nameAr = name; o.phone = phone; }
+    else if(kind==='services'){
+      o.name = name; o.defaultPrice = numOr(get(r,'price'), 0); o.currency = cur(get(r,'currency'));
+      if(idx.body_part >= 0) o.needsBodyPart = yesNo(get(r,'body_part'));
+      else if(o.needsBodyPart == null) o.needsBodyPart = false;
+    } else {
+      o.nameAr = name; o.specialty = get(r,'specialty'); o.baseSalary = numOr(get(r,'salary'), 0); o.salaryCurrency = cur(get(r,'currency'));
+      o.commissionPct = numOr(get(r,'commission_percent'), 0); o.notes = get(r,'notes');
+      if(o.vacations == null) o.vacations = []; if(o.pin == null) o.pin = '';
+    }
+    list.push(o);
+  }
+  if(!list.length) return { error: 'No valid rows found in the file.' };
+  var removed = existing.filter(function(o){ return !used[o.id]; });
+  var blocked = [];
+  if(kind==='employees'){
+    removed.forEach(function(e){
+      var n = db.appointments.filter(function(a){ return a.services.some(function(sv){ return sv.empId === e.id; }); }).length;
+      if(n) blocked.push(e.nameAr + ' (' + n + ' appointment' + (n>1?'s':'') + ')');
+    });
+  }
+  var affected = 0;
+  if(kind==='clients'){ var rid = {}; removed.forEach(function(o){ rid[o.id] = 1; }); affected = db.appointments.filter(function(a){ return rid[a.clientId]; }).length; }
+  return { list:list, added:added, updated:updated, removed:removed, problems:problems, blocked:blocked, affected:affected, nameOf:nameOf };
+}
+
+function showSetupSheet(kind, plan, fileName){
+  var label = kind.charAt(0).toUpperCase() + kind.slice(1);
+  var html = '<h2>Replace ' + label + '?</h2><div class="small muted" style="word-break:break-all">File: <b>' + S.esc(fileName) + '</b></div>' +
+    '<div class="card"><div>The ' + kind + ' list will have <b>' + plan.list.length + '</b> entries.</div>' +
+    '<div class="small">➕ New: <b>' + plan.added + '</b> · ✏ Kept / updated: <b>' + plan.updated + '</b> · 🗑 Removed: <b>' + plan.removed.length + '</b></div>';
+  if(plan.removed.length){
+    html += '<div class="small muted" style="margin-top:6px">Removed: ' + plan.removed.slice(0,12).map(function(o){ return S.esc(plan.nameOf(o)); }).join('، ') + (plan.removed.length>12 ? ' …' : '') + '</div>';
+  }
+  html += '</div>';
+  if(plan.blocked.length){
+    html += '<div class="helpWarn"><b>Cannot import yet.</b> These employees have appointments, so they must stay in the file: ' + S.esc(plan.blocked.join('، ')) +
+      '<br>Add them back to the file, or clear the months that contain their appointments first (Reports → Clear one month).</div>';
+  }
+  if(plan.affected){
+    html += '<div class="helpWarn">' + plan.affected + ' existing appointment(s) belong to clients that are removed. They keep the client’s name and phone as written, but are no longer linked to a client.</div>';
+  }
+  if(plan.problems.length){
+    html += '<div class="card small"><b>Notes</b><ul style="margin:4px 0 0 18px;padding:0">' + plan.problems.slice(0,8).map(function(p){ return '<li>' + S.esc(p) + '</li>'; }).join('') +
+      (plan.problems.length>8 ? '<li>… and ' + (plan.problems.length-8) + ' more</li>' : '') + '</ul></div>';
+  }
+  html += '<div class="small muted">A safety copy of your current data is kept first (Reports → Recover previous data).</div>' +
+    '<div class="row" style="margin-top:12px"><button class="grow" id="suNo">Cancel</button>' +
+    (plan.blocked.length ? '' : '<button class="grow primary" id="suYes">Replace ' + S.esc(label) + '</button>') + '</div>';
+  S.openSheet(html);
+  document.getElementById('suNo').onclick = function(){ document.getElementById('sheetClose').click(); };
+  var yes = document.getElementById('suYes');
+  if(yes) yes.onclick = function(){
+    if(!saveSnapshot('before importing ' + kind + ' from ' + fileName)){ S.toast('Could not keep a safety copy. Download a backup first.'); return; }
+    var db = DB();
+    db[kind] = plan.list;
+    try{ S.saveDB(); }catch(e){ S.toast('Import failed: ' + e.message); return; }
+    try{ localStorage.setItem('salon_app_v5_setup_msg', label + ' imported: ' + plan.list.length + ' entries'); }catch(e){}
+    location.reload();
+  };
+}
+
+var setupKind = null;
+Array.prototype.forEach.call(document.querySelectorAll('[data-setup-export]'), function(b){ b.onclick = function(){ exportSetup(b.getAttribute('data-setup-export')); }; });
+Array.prototype.forEach.call(document.querySelectorAll('[data-setup-import]'), function(b){
+  b.onclick = function(){ setupKind = b.getAttribute('data-setup-import'); document.getElementById('setupFile').click(); };
+});
+document.getElementById('setupFile').onchange = function(e){
+  var f = e.target.files[0], input = e.target, kind = setupKind;
+  if(!f || !kind) return;
+  var r = new FileReader();
+  r.onload = function(){
+    input.value = '';
+    var rows;
+    try{ rows = parseCsv(r.result); }catch(err){ S.toast('Could not read the file'); return; }
+    var plan = planSetup(kind, rows);
+    if(plan.error){ S.openSheet('<h2>Cannot import</h2><div class="helpWarn">' + S.esc(plan.error) + '</div><div class="row" style="margin-top:12px"><button class="grow" id="suNo">OK</button></div>');
+      document.getElementById('suNo').onclick = function(){ document.getElementById('sheetClose').click(); }; return; }
+    showSetupSheet(kind, plan, f.name);
+  };
+  r.onerror = function(){ input.value = ''; S.toast('Could not read the file'); };
+  r.readAsText(f, 'UTF-8');
+};
+try{
+  var sm = localStorage.getItem('salon_app_v5_setup_msg');
+  if(sm){ localStorage.removeItem('salon_app_v5_setup_msg'); setTimeout(function(){ S.toast(sm); }, 400); }
+}catch(e){}
+
+document.getElementById('clearMonth').value = S.ymd(new Date()).slice(0,7);
+document.getElementById('btnClearAppts').onclick = function(){
+  var m = document.getElementById('clearMonth').value;
+  if(!/^\d{4}-\d{2}$/.test(m)){ S.toast('Choose a month'); return; }
+  var n = DB().appointments.filter(function(a){ return String(a.date||'').slice(0,7) === m; }).length;
+  if(!n){ S.toast('No appointments in ' + m); return; }
+  S.confirmDialog('Delete the ' + n + ' appointments (and their payments) of ' + m + '? Other months, clients, services, employees, expenses and settings stay. A safety copy is kept first.', function(){
+    if(!saveSnapshot('before clearing ' + m)){ S.toast('Could not keep a safety copy. Download a backup first.'); return; }
+    DB().appointments = DB().appointments.filter(function(a){ return String(a.date||'').slice(0,7) !== m; });
+    try{ S.saveDB(); }catch(e){ S.toast('Failed: ' + e.message); return; }
+    location.reload();
+  });
+};
 
 /* ---------- erase ---------- */
 document.getElementById('btnReset').onclick = function(){
