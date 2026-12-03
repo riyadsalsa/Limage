@@ -659,11 +659,11 @@
         The file name and the header inside the file show the exact date and time of the backup.
       </div>
       <div class="row" style="margin-top:8px">
-        <button id="btnBackup" class="primary grow">⬇ Download JSON backup</button>
+        <button id="btnBackup" class="primary grow">🔐 Download encrypted backup</button>
       </div>
       <div id="backupInfoLine" class="small" style="margin-top:8px"></div>
       <div class="row" style="margin-top:6px">
-        <button id="btnRestore" class="small">⬆ Restore from JSON</button>
+        <button id="btnRestore" class="small">⬆ Restore backup (encrypted or older plain file)</button>
         <input type="file" id="restoreFile" accept=".json,application/json" class="hidden">
       </div>
       <div class="row" style="margin-top:12px">
@@ -754,7 +754,8 @@
       <p style="margin:6px 0"><b>There is no server and no cloud copy.</b> If Safari clears its data, or the phone is lost, reset or replaced, everything is gone: appointments, clients, payments, reports.
       <b>The only real protection is the JSON backup file you download and keep somewhere else.</b></p>
       <ol class="help">
-        <li><b>Download a backup every day</b>, at least before you close the salon. Reports → <b>⬇ Download JSON backup</b></li>
+        <li><b>Backups are encrypted with a password you choose.</b> <u>If you forget the password, the backup can never be opened — nobody can reset it.</u> Write it on paper and keep it at home. Because of the password, an encrypted file is safe to email to yourself or keep in iCloud. Old plain backup files still restore; the restore screen asks for the password only for encrypted ones</li>
+        <li><b>Download a backup every day</b>, at least before you close the salon. Reports → <b>🔐 Download encrypted backup</b></li>
         <li><b>Move the file out of the phone:</b> save it to iCloud Drive → <code>Salon Backups</code>, and also email it to yourself or AirDrop it to a Mac</li>
         <li><b>Keep old files. Never overwrite them.</b> Every file name carries the date and time, e.g. <code>limageBK-2026-11-19-1830.json</code></li>
         <li><b>Watch the banner at the top of the Day tab:</b> green = backed up today · yellow = 1 to 3 days ago · <span style="color:#c62828"><b>red = back up NOW</b></span></li>
@@ -1017,6 +1018,7 @@
       <ul class="help">
         <li><b>📊 Day report</b> — the one report for a day. Its title always says "Day report" and the date. It shows money billed, collected (cash and card) and still owed, who owes, totals by employee, and every appointment with its payment status. Buttons inside the report: <b>📤 Share</b> (a short text, for example to WhatsApp), <b>📄 CSV</b> (Excel file, for a computer) and <b>🖨 PDF / Print</b> (on the iPhone use <b>Safari</b>). Open it from the Day tab (the day you are looking at) or from Reports (pick any date). <b>📄 Day CSV</b> on the Reports card downloads the CSV directly</li>
         <li><b>📊 Month report</b> — the one report for a month (income, payroll, expenses, unpaid by client). Title: "Month report" and the month. Same buttons inside: <b>📄 CSV</b> and <b>🖨 PDF / Print</b>. Open it from the Monthly tab or from Reports (pick a month)</li>
+        <li><b>🔐 Download encrypted backup</b> (Backup &amp; restore card) — asks for a password twice, locks the whole backup with it (AES-256), checks that the file opens, then downloads <code>limageBK-DATE-TIME-ENC.json</code>. The date and time are in the file name and readable inside the file without the password. <b>⬆ Restore backup</b> accepts these files (it asks for the password, then shows the normal restore preview with the older-data warning) and also older plain backups. Wrong password or a damaged file changes nothing. Encryption needs the app opened from an <b>https://</b> address or as a file in Firefox; if it cannot run, the app says so</li>
         <li><b>🔍 Bookings created on…</b> — shows appointments that were <i>created</i> on a given day (useful for "what did we book today?"), who booked them and who last changed them. It updates as soon as you pick a date. It is about the day of booking, not the day of the appointment</li>
         <li><b>⚙️ Settings</b> — setup wizard, reminder settings, owner PIN &amp; sessions</li>
         <li><b>💾 Backup &amp; restore</b> — see below</li>
@@ -1075,7 +1077,7 @@
       <h2 style="color:#1565c0">💾 Backup &amp; restore — step by step</h2>
       <p class="small"><b>To back up</b></p>
       <ol class="help">
-        <li>Reports → <b>⬇ Download JSON backup</b> (or the <b>Back up now</b> button in the Day banner)</li>
+        <li>Reports → <b>🔐 Download encrypted backup</b> (or the <b>Back up now</b> button in the Day banner)</li>
         <li>Safari asks where to save: choose iCloud Drive → <code>Salon Backups</code></li>
         <li>Also email the file to yourself or AirDrop it</li>
         <li>Check the Day banner is green. Reports shows <i>Last backup downloaded</i> and your current counts</li>
@@ -1120,7 +1122,7 @@
       <h2>🛠 Troubleshooting</h2>
       <ul class="help">
         <li><b>"No saved data found" on the first screen</b> — you probably opened the file from a different place, or Safari cleared storage. Do not start the wizard. Tap <b>Restore from backup</b> and pick your latest file</li>
-        <li><b>"Saved data could not be read"</b> — the app kept a copy of the unreadable data and overwrote nothing. Do not add new data. Reports → Restore from JSON with your latest backup</li>
+        <li><b>"Saved data could not be read"</b> — the app kept a copy of the unreadable data and overwrote nothing. Do not add new data. Reports → Restore backup with your latest backup</li>
         <li><b>"Browser blocked saved data"</b> — follow the steps on the screen: open the file in Safari (Files → the HTML → Share → Open in Safari), turn off Private Browsing, and check Settings → Safari content blockers</li>
         <li><b>Red backup banner</b> — download a backup now (button on the banner)</li>
         <li><b>Forgot the owner PIN</b> — there is no reset. Try the PINs you normally use. Do <b>not</b> clear Safari data (that erases everything). If you have a backup, it still contains the PIN in plain text: open the .json file in Files and look for <code>ownerPin</code></li>
@@ -5458,6 +5460,41 @@ function stampLocal(dt){
 }
 
 /* ---------- backup ---------- */
+/* ---------- encryption helpers (Web Crypto: PBKDF2-SHA256 -> AES-256-GCM) ---------- */
+var KDF_ITER = 600000;
+function b64enc(buf){
+  var bytes = new Uint8Array(buf), bin = '';
+  for(var i=0;i<bytes.length;i+=8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i+8192));
+  return btoa(bin);
+}
+function b64dec(str){
+  var bin = atob(str), out = new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function cryptoOK(){ return !!(window.crypto && window.crypto.subtle && window.TextEncoder); }
+function deriveKey(password, salt, iter){
+  return crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']).then(function(base){
+    return crypto.subtle.deriveKey({ name:'PBKDF2', salt:salt, iterations:iter, hash:'SHA-256' }, base,
+      { name:'AES-GCM', length:256 }, false, ['encrypt','decrypt']);
+  });
+}
+function encryptText(text, password){
+  var salt = crypto.getRandomValues(new Uint8Array(16));
+  var iv = crypto.getRandomValues(new Uint8Array(12));
+  return deriveKey(password, salt, KDF_ITER).then(function(key){
+    return crypto.subtle.encrypt({ name:'AES-GCM', iv:iv }, key, new TextEncoder().encode(text));
+  }).then(function(ct){
+    return { salt:b64enc(salt), iv:b64enc(iv), data:b64enc(ct), iterations:KDF_ITER };
+  });
+}
+function decryptEnvelope(env, password){
+  var salt = b64dec(env.salt), iv = b64dec(env.iv), ct = b64dec(env.data);
+  return deriveKey(password, salt, env.iterations || KDF_ITER).then(function(key){
+    return crypto.subtle.decrypt({ name:'AES-GCM', iv:iv }, key, ct);
+  }).then(function(pt){ return new TextDecoder().decode(pt); });
+}
+
 function doBackup(){
   var now = new Date();
   var db = DB();
@@ -5486,12 +5523,67 @@ function doBackup(){
     },
     data: db
   };
-  var fname = 'limageBK-' + fileStamp + '.json';
-  downloadBlob(JSON.stringify(payload, null, 2), fname, 'application/json');
-  try{ localStorage.setItem(BACKUP_TS_KEY, String(now.getTime())); }catch(e){}
-  S.toast('Backup downloaded: ' + fname);
-  renderBackupInfo();
-  if(window.renderBackupBanner) window.renderBackupBanner();
+  var plainText = JSON.stringify(payload);
+  function finish(fname){
+    try{ localStorage.setItem(BACKUP_TS_KEY, String(now.getTime())); }catch(e){}
+    S.toast('Backup downloaded: ' + fname);
+    renderBackupInfo();
+    if(window.renderBackupBanner) window.renderBackupBanner();
+  }
+  if(!cryptoOK()){
+    S.openSheet('<h2>Encrypted backup is not available here</h2>' +
+      '<div class="helpWarn">This page cannot use encryption (it must be opened from an https:// address, or from a file in Firefox). Open the app from your usual https address and try again.</div>' +
+      '<div class="small muted" style="margin-top:8px">Only if you have no other choice, you can download a plain backup. It is <b>not encrypted</b>: keep it only on your own devices and never email or upload it.</div>' +
+      '<div class="row" style="margin-top:12px"><button class="grow" id="bkNo">Cancel</button><button class="grow danger" id="bkPlain">Download plain backup</button></div>');
+    document.getElementById('bkNo').onclick = function(){ document.getElementById('sheetClose').click(); };
+    document.getElementById('bkPlain').onclick = function(){
+      var fn = 'limageBK-' + fileStamp + '-PLAIN.json';
+      downloadBlob(JSON.stringify(payload, null, 2), fn, 'application/json');
+      document.getElementById('sheetClose').click(); finish(fn);
+    };
+    return;
+  }
+  S.openSheet('<h2>🔐 Encrypted backup</h2>' +
+    '<div class="small">The file is locked with a password. Nobody can read your clients without it.</div>' +
+    '<div class="helpWarn" style="margin-top:8px"><b>There is no password reset.</b> If you lose the password, this backup can never be opened. Write it down and keep it at home.</div>' +
+    '<label>Password (at least 8 characters)</label><input type="password" id="bkPw1" autocomplete="new-password">' +
+    '<label>Type it again</label><input type="password" id="bkPw2" autocomplete="new-password">' +
+    '<label class="small" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="bkShow" style="width:auto"> Show password</label>' +
+    '<div id="bkMsg" class="small" style="color:#b71c1c;margin-top:6px"></div>' +
+    '<div class="row" style="margin-top:12px"><button class="grow" id="bkNo">Cancel</button><button class="grow primary" id="bkGo">Download encrypted backup</button></div>');
+  document.getElementById('bkNo').onclick = function(){ document.getElementById('sheetClose').click(); };
+  document.getElementById('bkShow').onchange = function(e){
+    document.getElementById('bkPw1').type = document.getElementById('bkPw2').type = e.target.checked ? 'text' : 'password';
+  };
+  document.getElementById('bkGo').onclick = function(){
+    var p1 = document.getElementById('bkPw1').value, p2 = document.getElementById('bkPw2').value;
+    var msg = document.getElementById('bkMsg'), go = document.getElementById('bkGo');
+    if(p1.length < 8){ msg.textContent = 'The password must have at least 8 characters.'; return; }
+    if(p1 !== p2){ msg.textContent = 'The two passwords are not the same.'; return; }
+    go.disabled = true; msg.style.color = '#555'; msg.textContent = 'Encrypting… please wait';
+    encryptText(plainText, p1).then(function(enc){
+      var env = {
+        app: 'Salon', appVersion: APP_VERSION, encrypted: true, format: 3,
+        cipher: 'AES-256-GCM', kdf: 'PBKDF2-SHA256', iterations: enc.iterations,
+        exportedAtLocal: stampLocal(now), exportedDayOfWeek: dows[now.getDay()], exportedAtISO: now.toISOString(),
+        note: 'Encrypted salon backup. Restore it in the app with the password.',
+        salt: enc.salt, iv: enc.iv, data: enc.data
+      };
+      /* prove the file opens with this password before offering it */
+      return decryptEnvelope(env, p1).then(function(back){
+        if(back !== plainText) throw new Error('check failed');
+        return env;
+      });
+    }).then(function(env){
+      var fname = 'limageBK-' + fileStamp + '-ENC.json';
+      downloadBlob(JSON.stringify(env, null, 2), fname, 'application/json');
+      document.getElementById('sheetClose').click();
+      finish(fname);
+    }).catch(function(){
+      go.disabled = false; msg.style.color = '#b71c1c';
+      msg.textContent = 'Encryption failed. Nothing was downloaded. Try again.';
+    });
+  };
 }
 document.getElementById('btnBackup').onclick = doBackup;
 window.__doBackup = doBackup;
@@ -5577,6 +5669,10 @@ document.getElementById('restoreFile').onchange = function(e){
     var parsed;
     try{ parsed = JSON.parse(r.result); }
     catch(err){ S.toast('Invalid file: ' + err.message); return; }
+    if(parsed && parsed.encrypted === true && parsed.salt && parsed.iv && parsed.data){
+      askRestorePassword(parsed, f.name);
+      return;
+    }
     var data = (parsed && parsed.backupInfo && parsed.data) ? parsed.data : parsed;
     if(!data || typeof data !== 'object' || !Array.isArray(data.appointments)){
       S.toast('This is not a salon backup file');
@@ -5587,6 +5683,34 @@ document.getElementById('restoreFile').onchange = function(e){
   r.onerror = function(){ input.value = ''; S.toast('Could not read the file'); };
   r.readAsText(f);
 };
+
+function askRestorePassword(env, fileName){
+  if(!cryptoOK()){ S.toast('This page cannot decrypt. Open the app from your https address.'); return; }
+  S.openSheet('<h2>🔐 Encrypted backup</h2>' +
+    '<div class="small muted" style="word-break:break-all">File: <b>' + S.esc(fileName) + '</b></div>' +
+    '<div class="small">Made on: <b>' + S.esc((env.exportedAtLocal || '?') + (env.exportedDayOfWeek ? ' (' + env.exportedDayOfWeek + ')' : '')) + '</b></div>' +
+    '<label>Password</label><input type="password" id="rpPw" autocomplete="off">' +
+    '<label class="small" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="rpShow" style="width:auto"> Show password</label>' +
+    '<div id="rpMsg" class="small" style="color:#b71c1c;margin-top:6px"></div>' +
+    '<div class="row" style="margin-top:12px"><button class="grow" id="rpNo">Cancel</button><button class="grow primary" id="rpGo">Unlock</button></div>');
+  document.getElementById('rpNo').onclick = function(){ document.getElementById('sheetClose').click(); };
+  document.getElementById('rpShow').onchange = function(e){ document.getElementById('rpPw').type = e.target.checked ? 'text' : 'password'; };
+  document.getElementById('rpGo').onclick = function(){
+    var pw = document.getElementById('rpPw').value, msg = document.getElementById('rpMsg'), go = document.getElementById('rpGo');
+    if(!pw){ msg.textContent = 'Type the password.'; return; }
+    go.disabled = true; msg.style.color = '#555'; msg.textContent = 'Unlocking… please wait';
+    decryptEnvelope(env, pw).then(function(text){
+      var inner = JSON.parse(text);
+      var data = (inner && inner.backupInfo && inner.data) ? inner.data : inner;
+      if(!data || !Array.isArray(data.appointments)) throw new Error('bad');
+      document.getElementById('sheetClose').click();
+      showRestoreSheet(data, inner.backupInfo || null, fileName);
+    }).catch(function(){
+      go.disabled = false; msg.style.color = '#b71c1c';
+      msg.textContent = 'Wrong password, or the file is damaged. Nothing was changed.';
+    });
+  };
+}
 
 function showRestoreSheet(data, hdr, fileName){
   var bd = describeData(data);
@@ -6887,7 +7011,7 @@ if(window.__loadFailed){
   S.openSheet(
     '<h2 style="color:#c62828">⚠ Saved data could not be read</h2>' +
     '<p>The stored data looked damaged. A copy of it was kept inside this browser (key <code>' + S.esc(window.__corruptKey || '') + '</code>) and nothing was overwritten.</p>' +
-    '<p><b>Do not add new data yet.</b> Go to Reports → Restore from JSON and pick your latest backup file.</p>' +
+    '<p><b>Do not add new data yet.</b> Go to Reports → Restore backup and pick your latest backup file.</p>' +
     '<div class="row" style="margin-top:10px"><button class="primary grow" id="lfOk">OK</button></div>'
   );
   document.getElementById('lfOk').onclick = function(){ document.getElementById('sheetClose').click(); };
